@@ -528,8 +528,8 @@
       </item>
       <item row="12" column="2" colspan="3">
        <widget class="QLineEdit" name="input_lineedit_host_filter">
-        <property name="text">
-         <string/>
+        <property name="placeholderText">
+         <string>e.g., host.name~*web*</string>
         </property>
        </widget>
       </item>
@@ -596,8 +596,8 @@
       </item>
       <item row="13" column="2" colspan="3">
        <widget class="QLineEdit" name="input_lineedit_service_filter">
-        <property name="text">
-         <string/>
+        <property name="placeholderText">
+         <string>e.g., service.name~*web*</string>
         </property>
        </widget>
       </item>
@@ -734,30 +734,10 @@
         </property>
        </widget>
       </item>
-      <item row="17" column="1">
-       <widget class="QLabel" name="label_custom_filter">
-        <property name="sizePolicy">
-         <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
-          <horstretch>0</horstretch>
-          <verstretch>0</verstretch>
-         </sizepolicy>
-        </property>
-        <property name="text">
-         <string>Custom filter:</string>
-        </property>
-       </widget>
-      </item>
       <item row="33" column="1" colspan="4">
        <widget class="QCheckBox" name="input_checkbox_use_description_name_service">
         <property name="text">
          <string>Use description as service name</string>
-        </property>
-       </widget>
-      </item>
-      <item row="17" column="2" colspan="3">
-       <widget class="QLineEdit" name="input_lineedit_custom_filter">
-        <property name="placeholderText">
-         <string>e.g., host.name~*web*</string>
         </property>
        </widget>
       </item>
@@ -923,7 +903,6 @@
   <tabstop>input_lineedit_service_filter</tabstop>
   <tabstop>input_lineedit_notification_filter</tabstop>
   <tabstop>input_lineedit_notification_lookback</tabstop>
-  <tabstop>input_lineedit_custom_filter</tabstop>
   <tabstop>input_lineedit_alertmanager_filter</tabstop>
   <tabstop>input_lineedit_silence_matcher_labels</tabstop>
   <tabstop>input_checkbox_alertmanager_show_silenced</tabstop>

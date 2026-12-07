@@ -189,15 +189,13 @@ def create_server(server=None):
     new_server.notification_filter = server.notification_filter
     new_server.notification_lookback = server.notification_lookback
 
-    # IcingaDBWeb custom filter
-    new_server.custom_filter = server.custom_filter
-
     # Checkmk Multisite
     new_server.force_authuser = server.force_authuser
     new_server.checkmk_view_hosts = server.checkmk_view_hosts
     new_server.checkmk_view_services = server.checkmk_view_services
 
     # OP5 api filters
+    # IcingaDBWeb filters
     new_server.host_filter = server.host_filter
     new_server.service_filter = server.service_filter
 
@@ -282,5 +280,3 @@ for server in conf.servers.values():
     created_server = create_server(server)
     if created_server is not None:
         servers[server.name] = created_server
-
-

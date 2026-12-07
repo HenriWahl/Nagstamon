@@ -1124,8 +1124,9 @@ class Server:
         self.checkmk_view_services = 'nagstamon_svc'
 
         # OP5 api filters
-        self.host_filter = 'state !=0'
-        self.service_filter = 'state !=0 or host.state != 0'
+        # IcingaDBWeb filters
+        self.host_filter = ''
+        self.service_filter = ''
 
         # For more information about the Opsview options below, see this link:
         # https://knowledge.opsview.com/reference/api-status-filtering-service-objects
@@ -1174,9 +1175,6 @@ class Server:
         # IcingaDBWebNotificationsServer
         self.notification_filter = "user.name=*"
         self.notification_lookback = "30 minutes"
-
-        # IcingaDBWeb custom filter
-        self.custom_filter = ""
 
         # Thruk
         self.disabled_backends = ""
