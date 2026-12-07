@@ -74,6 +74,43 @@ class IcingaDBWebServer(GenericServer):
                     'hosts': '$MONITOR-CGI$/icingadb/hosts',
                     'services': '$MONITOR-CGI$/icingadb/services',
                     'history': '$MONITOR-CGI$/icingadb/history'}
+    COLUMNS = {
+        'hosts': [
+            'host.name',
+            'host.display_name',
+            'host.state.hard_state',
+            'host.state.soft_state',
+            'host.state.last_update',
+            'state.check_attempt',
+            'max_check_attempts',
+            'state.output',
+            'active_checks_enabled',
+            'notifications_enabled',
+            'state.is_flapping',
+            'state.is_acknowledged',
+            'state.in_downtime',
+            'state.last_state_change',
+        ],
+        'services': [
+            'service.host.name',
+            'service.host.display_name',
+            'service.name',
+            'service.display_name',
+            'service.state.hard_state',
+            'service.state.soft_state',
+            'service.state.last_update',
+            'service.state.check_attempt',
+            'service.max_check_attempts',
+            'service.state.output',
+            'service.active_checks_enabled',
+            'service.notifications_enabled',
+            'service.state.is_flapping',
+            'service.state.is_acknowledged',
+            'service.state.in_downtime',
+            'service.state.last_state_change',
+            'service.state.is_reachable',
+        ]
+    }
 
 
     def init_config(self):
@@ -85,7 +122,7 @@ class IcingaDBWebServer(GenericServer):
         self.cgiurl_hosts = None
         self.cgiurl_monitoring_health = None
         # Store current custom_filter to detect changes
-        self._current_custom_filter = None
+        self._current_filters = None
 
         # https://github.com/HenriWahl/Nagstamon/issues/400
         # The displayed name for host and service is the Icinga2 "internal" name and not the display_name from host/service configuration
@@ -105,7 +142,7 @@ class IcingaDBWebServer(GenericServer):
         if not getattr(self, '_cookie_cleanup_done', False):
             self._cookie_cleanup_done = True
 
-            # Only do this if Keycloak cookies are present at all (OIDC case) 
+            # Only do this if Keycloak cookies are present at all (OIDC case)
             if has_any_cookie(self.name, 'KEYCLOAK_SESSION') or has_any_cookie(self.name, 'KEYCLOAK_IDENTITY'):
                 # If there is no valid KEYCLOAK_SESSION left, drop Icingaweb2 (session cookie persisted in DB)
                 if not has_valid_cookie(self.name, 'KEYCLOAK_SESSION'):
@@ -150,38 +187,35 @@ class IcingaDBWebServer(GenericServer):
             Get status from Icinga Server - only JSON
         """
         # define CGI URLs for hosts and services
-        # Rebuild URLs if custom_filter has changed or URLs not yet initialized
+        # Rebuild URLs if the filters have changed or URLs not yet initialized
         urls_not_initialized = (self.cgiurl_hosts is None and self.cgiurl_services is None and self.cgiurl_monitoring_health is None)
-        filter_changed = (self._current_custom_filter != self.custom_filter)
-        
-        if urls_not_initialized or filter_changed:
-            # Build optional custom filter suffixes
-            # Intelligently apply filters based on their prefix
-            service_filter_suffix = ''
-            host_filter_suffix = ''
-            
-            if self.custom_filter:
-                # If filter starts with 'service.' - only apply to services
-                # If filter starts with 'host.' - only apply to hosts  
-                # Otherwise apply to both
-                if self.custom_filter.startswith('service.'):
-                    service_filter_suffix = '&' + self.custom_filter
-                elif self.custom_filter.startswith('host.'):
-                    host_filter_suffix = '&' + self.custom_filter
-                else:
-                    # Generic filter - apply to both
-                    service_filter_suffix = '&' + self.custom_filter
-                    host_filter_suffix = '&' + self.custom_filter
-            
-            # Store current custom_filter to detect future changes
-            self._current_custom_filter = self.custom_filter
+        filter_changed = (self._current_filters != self.host_filter + self.service_filter)
 
-            # services (unknown, warning or critical?)
-            self.cgiurl_services = {'hard': self.monitor_cgi_url + '/icingadb/services?service.state.is_problem=y&service.state.state_type=hard&columns=service.host.name,service.host.display_name,service.name,service.display_name,service.state.hard_state,service.state.last_update,service.state.check_attempt,service.max_check_attempts,service.state.output,service.active_checks_enabled,service.notifications_enabled,service.state.is_flapping,service.state.is_acknowledged,service.state.in_downtime,service.state.last_state_change,service.state.is_reachable' + service_filter_suffix + '&format=json', \
-                                    'soft': self.monitor_cgi_url + '/icingadb/services?service.state.is_problem=y&service.state.state_type=soft&columns=service.host.name,service.host.display_name,service.name,service.display_name,service.state.soft_state,service.state.last_update,service.state.check_attempt,service.max_check_attempts,service.state.output,service.active_checks_enabled,service.notifications_enabled,service.state.is_flapping,service.state.is_acknowledged,service.state.in_downtime,service.state.last_state_change,service.state.is_reachable' + service_filter_suffix + '&format=json'}
+        if urls_not_initialized or filter_changed:
+            host_filter_suffix = ''
+            service_filter_suffix = ''
+
+            # host filter
+            if self.host_filter:
+                host_filter_suffix = '&(' + self.host_filter +')'
+
+            # service filter
+            if self.service_filter:
+                service_filter_suffix = '&(' + self.service_filter +')'
+
+            # Store current filters to detect future changes
+            self._current_filters = self.host_filter + self.service_filter
+
             # hosts (up or down or unreachable)
-            self.cgiurl_hosts = {'hard': self.monitor_cgi_url + '/icingadb/hosts?host.state.is_problem=y&host.state.state_type=hard&columns=host.name,host.display_name,host.state.hard_state,host.state.last_update,state.check_attempt,max_check_attempts,state.output,active_checks_enabled,notifications_enabled,state.is_flapping,state.is_acknowledged,state.in_downtime,state.last_state_change' + host_filter_suffix + '&format=json', \
-                                 'soft': self.monitor_cgi_url + '/icingadb/hosts?host.state.is_problem=y&host.state.state_type=soft&columns=host.name,host.display_name,host.state.soft_state,host.state.last_update,state.check_attempt,max_check_attempts,state.output,active_checks_enabled,notifications_enabled,state.is_flapping,state.is_acknowledged,state.in_downtime,state.last_state_change' + host_filter_suffix + '&format=json'}
+            self.cgiurl_hosts = {
+                'hard': self.monitor_cgi_url + '/icingadb/hosts?(host.state.is_problem=y&host.state.state_type=hard)' + host_filter_suffix + '&columns=' + ",".join(self.COLUMNS['hosts']) + '&format=json',
+                'soft': self.monitor_cgi_url + '/icingadb/hosts?(host.state.is_problem=y&host.state.state_type=soft)' + host_filter_suffix + '&columns=' + ",".join(self.COLUMNS['hosts']) + '&format=json',
+            }
+            # services (unknown, warning or critical?)
+            self.cgiurl_services = {
+                'hard': self.monitor_cgi_url + '/icingadb/services?(service.state.is_problem=y&service.state.state_type=hard)' + service_filter_suffix + '&columns=' + ",".join(self.COLUMNS['services']) + '&format=json',
+                'soft': self.monitor_cgi_url + '/icingadb/services?(service.state.is_problem=y&service.state.state_type=soft)' + service_filter_suffix + '&columns=' + ",".join(self.COLUMNS['services']) + '&format=json',
+            }
             # monitoring health
             self.cgiurl_monitoring_health = self.monitor_cgi_url + '/health?format=json'
 
@@ -272,7 +306,7 @@ class IcingaDBWebServer(GenericServer):
 
                         local_time = utc_time.astimezone()
                         self.new_hosts[host_name].last_check = local_time.strftime("%Y-%m-%d %H:%M:%S")  # format without microseconds and tz
-                        
+
                         self.new_hosts[host_name].attempt = "{}/{}".format(h['state']['check_attempt'],h['max_check_attempts'])
                         self.new_hosts[host_name].status_information = BeautifulSoup(str(h['state']['output']).replace('\n', ' ').strip(), 'html.parser').text
                         self.new_hosts[host_name].passiveonly = not int(h.get('active_checks_enabled') or '0')
@@ -302,7 +336,7 @@ class IcingaDBWebServer(GenericServer):
                             else:
                                 last_state_change = datetime.datetime.fromisoformat(h['state']['last_state_change'])
                                 duration = datetime.datetime.now(timezone.utc).astimezone() - last_state_change
-                            
+
                             if duration.total_seconds() > 0:
                                 self.new_hosts[host_name].duration = strfdelta(duration,'{days}d {hours}h {minutes}m {seconds}s')
 
@@ -414,7 +448,7 @@ class IcingaDBWebServer(GenericServer):
                             else:
                                 last_state_change = datetime.datetime.fromisoformat(s['state']['last_state_change'])
                                 duration = datetime.datetime.now(timezone.utc).astimezone() - last_state_change
-                            
+
                             if duration.total_seconds() > 0:
                                 self.new_hosts[host_name].services[service_name].duration = strfdelta(duration, '{days}d {hours}h {minutes}m {seconds}s')
 
@@ -488,7 +522,7 @@ class IcingaDBWebServer(GenericServer):
                                                                                            self.hosts[host].services[service].real_name,
                                                                                            self.hosts[host].real_name
                                                                                            )
-        
+
         response = self.fetch_url(url, giveback='raw', cgi_data=cgi_data)
 
         # Some debug data
@@ -569,7 +603,7 @@ class IcingaDBWebServer(GenericServer):
         if conf.debug_mode:
             self.debug(server=self.get_name(), host=host, service=service,
                        debug='[Acknowledge] Retrieve html form from {0}: \n{1}'.format(url,formtag.prettify()))
-                
+
         btn_submit = formtag.findNext('input', {'name':'btn_submit'})['value']
         CSRFToken = formtag.findNext('input', {'name':'CSRFToken'})['value']
 
@@ -646,7 +680,7 @@ class IcingaDBWebServer(GenericServer):
 
         btn_submit = formtag.findNext('input', {'name':'btn_submit'})['value']
         CSRFToken = formtag.findNext('input', {'name':'CSRFToken'})['value']
-        
+
         # Pass these values to the same URL as cgi_data
         cgi_data = {}
         cgi_data['CSRFToken'] = CSRFToken
@@ -689,7 +723,7 @@ class IcingaDBWebServer(GenericServer):
                                                                                            self.hosts[host].services[service].real_name,
                                                                                            self.hosts[host].real_name
                                                                                            )
-                    
+
         result = self.fetch_url(url, giveback='raw')
 
         if result.error != '':
@@ -705,7 +739,7 @@ class IcingaDBWebServer(GenericServer):
         if conf.debug_mode:
             self.debug(server=self.get_name(), host=host, service=service,
                        debug='[Set downtime] Retrieve html form from {0}: \n{1}'.format(url,formtag.prettify()))
-        
+
         btn_submit = formtag.findNext('input', {'name':'btn_submit'})['value']
         CSRFToken = formtag.findNext('input', {'name':'CSRFToken'})['value']
 
@@ -768,7 +802,7 @@ class IcingaDBWebServer(GenericServer):
                 return 'n/a', 'n/a'
             else:
                 pageraw = downtime.result
-    
+
             pagesoup = BeautifulSoup(pageraw, 'html.parser')
 
             # Super debug

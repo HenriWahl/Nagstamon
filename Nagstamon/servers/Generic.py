@@ -255,8 +255,9 @@ class GenericServer:
         self.force_authuser = False
 
         # OP5 api filters
-        self.host_filter = 'state !=0'
-        self.service_filter = 'state !=0 or host.state != 0'
+        # IcingaDBWeb filters
+        self.host_filter = ''
+        self.service_filter = ''
 
         # Opsview hashtag filter
         self.hashtag_filter = ''
@@ -273,9 +274,6 @@ class GenericServer:
         # IcingaDBWebNotifications
         self.notification_filter = None
         self.notification_lookback = None
-
-        # IcingaDBWeb custom filter
-        self.custom_filter = ''
 
         # Thruk
         self.disabled_backends = None

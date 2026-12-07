@@ -121,6 +121,10 @@ class Op5MonitorServer(GenericServer):
         # Op5Monitor gives a 500 when auth is wrong
         self.STATUS_CODES_NO_AUTH.append(500)
 
+        # OP5 api filters
+        self.host_filter = 'state !=0'
+        self.service_filter = 'state !=0 or host.state != 0'
+
 
     def _get_status(self):
         """
@@ -147,13 +151,13 @@ class Op5MonitorServer(GenericServer):
             data, error, status_code = json.loads(result.result),\
                                        result.error,\
                                        result.status_code
-          
+
             # check if any error occured
             errors_occured = self.check_for_error(data, error, status_code)
             # if there are errors return them
             if errors_occured is not None:
-                return errors_occured    
-                           
+                return errors_occured
+
             if data['count']:
                 count = data['count']
                 api_default_host_query='[hosts] %s ' % self.host_filter
@@ -208,12 +212,12 @@ class Op5MonitorServer(GenericServer):
             data, error, status_code = json.loads(result.result),\
                                        result.error,\
                                        result.status_code
-                        
+
             # check if any error occured
             errors_occured = self.check_for_error(data, error, status_code)
             # if there are errors return them
             if errors_occured is not None:
-                return errors_occured    
+                return errors_occured
 
             if data['count']:
                 count = data['count']
