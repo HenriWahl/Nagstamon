@@ -57,7 +57,7 @@ if 'WAYLAND_DISPLAY' in os.environ or \
 else:
     DESKTOP_WAYLAND = False
 
-# detection of somehow quirky desktop enviroments which might need a fix
+# detection of somehow quirky desktop environments which might need a fix
 QUIRKY_DESKTOPS = ('cinnamon', 'gnome-flashback-metacity')
 if os.environ.get('CINNAMON_VERSION') or \
         os.environ.get('DESKTOP_SESSION') in QUIRKY_DESKTOPS or \
