@@ -78,6 +78,8 @@ $MONITOR-CGI$ - monitor CGI address
 $ADDRESS$ - address of host, delivered from connection method
 $USERNAME$ - username on monitor
 $STATUS-INFO$ - status information for host or service
+$STATUS$ - status like WARNING, CRITICAL or DOWN
+$DURATION$ - duration of the current status
 $PASSWORD$ - username's password on monitor
 $COMMENT-ACK$ - default acknowledge comment
 $COMMENT-DOWN$ - default downtime comment
