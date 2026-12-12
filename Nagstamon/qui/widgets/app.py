@@ -22,8 +22,11 @@ from sys import argv
 from Nagstamon.config import (OS,
                               OS_WINDOWS,
                               RESOURCES)
+from Nagstamon.qui import theme as noc_theme
 from Nagstamon.qui.qt import (Qt,
                               QApplication,
+                              QColor,
+                              QPalette,
                               QFontDatabase,
                               QT_VERSION_MAJOR)
 from Nagstamon.qui.widgets.buttons import StandardDialogIconsProxyStyle
@@ -54,6 +57,34 @@ app.setStyle(StandardDialogIconsProxyStyle())
 # might be mitigated with sometimes, so commented out now
 if OS == OS_WINDOWS and release() >= '11':
     app.setStyle('fusion')
+
+# dark high-performance theme - Fusion respects the palette on every platform
+if noc_theme.enabled():
+    app.setStyle('fusion')
+    palette = QPalette()
+    for role, color in ((QPalette.ColorRole.Window, noc_theme.WINDOW),
+                        (QPalette.ColorRole.WindowText, noc_theme.TEXT),
+                        (QPalette.ColorRole.Base, noc_theme.WINDOW),
+                        (QPalette.ColorRole.AlternateBase, noc_theme.ROW[1]),
+                        (QPalette.ColorRole.Text, noc_theme.TEXT),
+                        (QPalette.ColorRole.Button, noc_theme.SURFACE),
+                        (QPalette.ColorRole.ButtonText, noc_theme.TEXT),
+                        (QPalette.ColorRole.ToolTipBase, noc_theme.SURFACE),
+                        (QPalette.ColorRole.ToolTipText, noc_theme.TEXT),
+                        (QPalette.ColorRole.PlaceholderText, noc_theme.TEXT_MUTED),
+                        (QPalette.ColorRole.Highlight, '#3D5A80'),
+                        (QPalette.ColorRole.HighlightedText, noc_theme.TEXT),
+                        (QPalette.ColorRole.Mid, noc_theme.BORDER),
+                        (QPalette.ColorRole.Dark, '#0F1012'),
+                        (QPalette.ColorRole.Light, '#2E3036')):
+        palette.setColor(role, QColor(color))
+    palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.Text, QColor(noc_theme.TEXT_MUTED))
+    palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText, QColor(noc_theme.TEXT_MUTED))
+    app.setPalette(palette)
+    app.setStyleSheet(f'''QToolTip {{ margin: 3px;
+                                     color: {noc_theme.TEXT};
+                                     background-color: {noc_theme.SURFACE};
+                                     border: 1px solid {noc_theme.BORDER}; }}''')
 
 # add nagstamon.ttf with icons to fonts
 QFontDatabase.addApplicationFont(f'{RESOURCES}{sep}nagstamon.ttf')

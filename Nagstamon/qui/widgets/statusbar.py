@@ -21,6 +21,7 @@ from collections import OrderedDict
 
 from Nagstamon.config import (conf,
                               RESOURCES)
+from Nagstamon.qui import theme as noc_theme
 from Nagstamon.qui.constants import (COLORS,
                                      COLOR_STATE_NAMES)
 from Nagstamon.qui.globals import statuswindow_properties, font
@@ -54,11 +55,8 @@ class StatusBarLabel(DraggableLabel):
 
     def __init__(self, state, parent=None):
         DraggableLabel.__init__(self, parent=parent)
-        self.setStyleSheet(f'''padding-left: 1px;
-                               padding-right: 1px;
-                               color: {conf.__dict__[f'color_{state.lower()}_text']};
-                               background-color: {conf.__dict__[f'color_{state.lower()}_background']};
-                            ''')
+        self.state = state
+        self.reset()
         # just let labels grow as much as they need
         self.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Maximum)
 
@@ -76,6 +74,9 @@ class StatusBarLabel(DraggableLabel):
 
     @Slot()
     def invert(self):
+        if noc_theme.enabled():
+            self.setStyleSheet(noc_theme.statusbar_style(self.state, inverted=True))
+            return
         self.setStyleSheet(f'''padding-left: 1px;
                                padding-right: 1px;
                                color: {conf.__dict__[f'color_{self.state.lower()}_background']};
@@ -84,6 +85,9 @@ class StatusBarLabel(DraggableLabel):
 
     @Slot()
     def reset(self):
+        if noc_theme.enabled():
+            self.setStyleSheet(noc_theme.statusbar_style(self.state))
+            return
         self.setStyleSheet(f'''padding-left: 1px;
                                padding-right: 1px;
                                color: {conf.__dict__[f'color_{self.state.lower()}_text']};

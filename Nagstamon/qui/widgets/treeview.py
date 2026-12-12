@@ -70,6 +70,8 @@ try:
 except AttributeError:
     _EVENT_LEAVE = QEvent.Leave
 from Nagstamon.qui.widgets.app import app
+from Nagstamon.qui import theme as noc_theme
+from Nagstamon.qui.widgets import noc_painter
 from Nagstamon.qui.widgets.menu import MenuAtCursor
 from Nagstamon.qui.widgets.model import Model
 from Nagstamon.servers import SERVER_TYPES, servers
@@ -147,6 +149,38 @@ class StatusAwareDelegate(QStyledItemDelegate):
         # during model-reset repaints (when State_MouseOver is transiently absent)
         view.entered.connect(lambda idx: setattr(self, '_hover_row', idx.row() if idx.isValid() else -1))
         view.viewport().installEventFilter(self)
+
+        # dark NOC theme: new critical events blink until they are seen
+        self._blink_on = False
+        self._blink_timer = None
+        if noc_theme.enabled() and noc_theme.animations_allowed():
+            self._blink_timer = QTimer(self)
+            self._blink_timer.timeout.connect(self._blink)
+            self._blink_timer.start(noc_theme.BLINK_INTERVAL_MS)
+
+    def _blink(self):
+        try:
+            blinking = noc_painter.has_blinking_rows(self._view.model())
+        except RuntimeError:
+            return
+        if blinking or self._blink_on:
+            self._blink_on = blinking and not self._blink_on
+            self._view.viewport().update()
+
+    def paint(self, painter, option, index):
+        if noc_theme.enabled():
+            hovered = bool(option.state & _STATE_HOVER) or \
+                      (self._hover_row == index.row() and index.row() >= 0)
+            selected = bool(option.state & _STATE_SELECTED)
+            if noc_painter.paint(painter, option, index, hovered, selected, self._blink_on):
+                return
+        super().paint(painter, option, index)
+
+    def sizeHint(self, option, index):
+        base = super().sizeHint(option, index)
+        if noc_theme.enabled():
+            return noc_painter.size_hint(base, index)
+        return base
 
     def eventFilter(self, obj, event):
         try:

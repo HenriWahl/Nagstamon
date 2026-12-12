@@ -300,6 +300,8 @@ class Config:
         else:
             self.enable_position_fix = False
         self.font = ''
+        # 'classic' = default look, 'noc' = dark high-performance theme (ISA-101 style)
+        self.ui_theme = 'classic'
         self.defaults_acknowledge_sticky = False
         self.defaults_acknowledge_send_notification = False
         self.defaults_acknowledge_persistent_comment = False

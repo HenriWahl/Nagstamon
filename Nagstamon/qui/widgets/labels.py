@@ -19,6 +19,7 @@ from time import time
 from Nagstamon.config import (conf,
                               OS,
                               OS_MACOS)
+from Nagstamon.qui import theme as noc_theme
 from Nagstamon.qui.constants import COLOR_STATUS_LABEL
 from Nagstamon.qui.globals import (font,
                                    statuswindow_properties)
@@ -99,7 +100,17 @@ class ServerStatusLabel(ClosingLabel):
 
         # set stylesheet depending on submitted style
         if style in COLOR_STATUS_LABEL:
-            if OS == OS_MACOS:
+            if noc_theme.enabled():
+                # dark text, the light theme palette would make it unreadable on the light label
+                self.setStyleSheet(f'''background: {COLOR_STATUS_LABEL[style]};
+                                       color: #1A1A1A;
+                                       margin-top: 8px;
+                                       padding-top: 3px;
+                                       margin-bottom: 8px;
+                                       padding-bottom: 3px;
+                                       border-radius: 4px;
+                                       ''')
+            elif OS == OS_MACOS:
                 self.setStyleSheet(f'''background: {COLOR_STATUS_LABEL[style]};
                                        border-radius: 3px;
                                     ''')
