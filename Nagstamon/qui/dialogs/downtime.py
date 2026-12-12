@@ -16,6 +16,8 @@
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA
 
 from Nagstamon.config import conf
+from Nagstamon.helpers import (detect_monitor_date_format,
+                               downtime_end_time)
 from Nagstamon.qui.dialogs.dialog import Dialog
 from Nagstamon.qui.qt import (Signal,
                               Slot)
@@ -38,6 +40,15 @@ class DialogDowntime(Dialog):
 
     def __init__(self):
         Dialog.__init__(self, 'dialog_downtime')
+        # date format the monitor uses for start/end, detected from its suggestion
+        self.date_format = None
+        # QSpinBox stops at 99 by default - allow downtimes up to a year
+        self.window.input_spinbox_duration_hours.setMaximum(8760)
+        self.window.input_spinbox_duration_minutes.setMaximum(59)
+        # keep the end time in line with start and duration
+        self.window.input_spinbox_duration_hours.valueChanged.connect(self.update_end_time)
+        self.window.input_spinbox_duration_minutes.valueChanged.connect(self.update_end_time)
+        self.window.input_lineedit_start_time.editingFinished.connect(self.update_end_time)
 
     def initialize(self, server=None, host=[], service=[]):
         # store server, host and service to be used for OK button evaluation
@@ -73,6 +84,7 @@ class DialogDowntime(Dialog):
             self.set_type_flexible()
 
         # empty times at start, will be filled by set_start_end
+        self.date_format = None
         self.window.input_lineedit_start_time.setText('n/a')
         self.window.input_lineedit_end_time.setText('n/a')
 
@@ -118,17 +130,31 @@ class DialogDowntime(Dialog):
         """
         self.window.input_lineedit_start_time.setText(start)
         self.window.input_lineedit_end_time.setText(end)
+        # the monitor suggests a fixed end (Nagios: start + 2 hours) - replace it by start + duration
+        self.date_format = detect_monitor_date_format(start, end)
+        self.update_end_time()
+
+    @Slot()
+    def update_end_time(self):
+        """
+        end time = start time + duration, as long as the monitor date format is known
+        """
+        if self.date_format is None:
+            return
+        end = downtime_end_time(self.window.input_lineedit_start_time.text(),
+                                self.window.input_spinbox_duration_hours.value(),
+                                self.window.input_spinbox_duration_minutes.value(),
+                                self.date_format)
+        if end is not None:
+            self.window.input_lineedit_end_time.setText(end)
 
     @Slot()
     def set_type_fixed(self):
         """
         enable/disable appropriate widgets if type is "Fixed"
+        the duration stays visible because it defines the end time of a fixed downtime
         """
-        self.window.label_duration.hide()
-        self.window.label_duration_hours.hide()
-        self.window.label_duration_minutes.hide()
-        self.window.input_spinbox_duration_hours.hide()
-        self.window.input_spinbox_duration_minutes.hide()
+        self.set_type_flexible()
 
     @Slot()
     def set_type_flexible(self):

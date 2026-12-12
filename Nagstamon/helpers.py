@@ -581,3 +581,44 @@ SORT_COLUMNS_FUNCTIONS = {0: compare_host,
         7: compare_attempt,
         8: compare_status_information,
         9: compare_status_information}
+
+
+# date formats of the Nagios/Icinga CGIs (date_format = us, euro, iso8601, strict-iso8601)
+MONITOR_DATE_FORMATS = ('%m-%d-%Y %H:%M:%S',
+                        '%d-%m-%Y %H:%M:%S',
+                        '%Y-%m-%d %H:%M:%S',
+                        '%Y-%m-%dT%H:%M:%S')
+
+
+def detect_monitor_date_format(start, end=None, now=None):
+    """
+    find the date format used by the monitor in the start/end strings it suggested for a
+    downtime - us and euro both parse days up to 12, so the reading of start closest to now wins
+    returns the format string or None
+    """
+    if now is None:
+        now = datetime.datetime.now()
+    candidates = []
+    for date_format in MONITOR_DATE_FORMATS:
+        try:
+            start_time = datetime.datetime.strptime(start.strip(), date_format)
+            if end is not None and datetime.datetime.strptime(end.strip(), date_format) < start_time:
+                continue
+        except (ValueError, AttributeError):
+            continue
+        candidates.append((abs((start_time - now).total_seconds()), date_format))
+    if not candidates:
+        return None
+    return min(candidates)[1]
+
+
+def downtime_end_time(start, hours, minutes, date_format):
+    """
+    end of a downtime starting at start lasting hours and minutes, in the monitor date format
+    returns None if start does not match the format
+    """
+    try:
+        start_time = datetime.datetime.strptime(start.strip(), date_format)
+    except (ValueError, AttributeError, TypeError):
+        return None
+    return (start_time + datetime.timedelta(hours=int(hours), minutes=int(minutes))).strftime(date_format)
