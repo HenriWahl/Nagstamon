@@ -742,6 +742,8 @@ class TreeView(QTreeView):
             miserable_host = self.model().data(self.model().createIndex(lrow, 0), Qt.ItemDataRole.DisplayRole)
             miserable_service = self.model().data(self.model().createIndex(lrow, 2), Qt.ItemDataRole.DisplayRole)
             miserable_status_info = self.model().data(self.model().createIndex(lrow, 8), Qt.ItemDataRole.DisplayRole)
+            miserable_status = self.model().data(self.model().createIndex(lrow, 4), Qt.ItemDataRole.DisplayRole)
+            miserable_duration = self.model().data(self.model().createIndex(lrow, 6), Qt.ItemDataRole.DisplayRole)
 
             # get data to send to action
             server = self.server.get_name()
@@ -760,6 +762,8 @@ class TreeView(QTreeView):
                                       'host': miserable_host,
                                       'service': miserable_service,
                                       'status-info': miserable_status_info,
+                                      'status': miserable_status,
+                                      'duration': miserable_duration,
                                       'address': address,
                                       'monitor': monitor,
                                       'monitor-cgi': monitor_cgi,
@@ -1520,6 +1524,8 @@ class TreeView(QTreeView):
             # $MONITOR-CGI$      - monitor CGI address - not yet clear what exactly for
             # $ADDRESS$          - address of host, investigated by Server.GetHost()
             # $STATUS-INFO$      - status information
+            # $STATUS$           - status like WARNING, CRITICAL or DOWN
+            # $DURATION$         - duration of the current status
             # $USERNAME$         - username on monitor
             # $PASSWORD$         - username's password on monitor - whatever for
             # $COMMENT-ACK$      - default acknowledge comment
@@ -1540,6 +1546,8 @@ class TreeView(QTreeView):
                            '$MONITOR$': info['monitor'],
                            '$MONITOR-CGI$': info['monitor-cgi'],
                            '$STATUS-INFO$': info['status-info'],
+                           '$STATUS$': info.get('status', ''),
+                           '$DURATION$': info.get('duration', ''),
                            '$USERNAME$': info['username'],
                            '$PASSWORD$': info['password'],
                            '$COMMENT-ACK$': info['comment-ack'],
