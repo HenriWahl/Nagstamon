@@ -739,7 +739,7 @@ class TreeView(QTreeView):
                 list_rows.append(index.row())
 
         for lrow in list_rows:
-            miserable_host = self.model().data(self.model().createIndex(lrow, 0), Qt.ItemDataRole.DisplayRole)
+            miserable_host = self.model().data_array[lrow][0]
             miserable_service = self.model().data(self.model().createIndex(lrow, 2), Qt.ItemDataRole.DisplayRole)
             miserable_status_info = self.model().data(self.model().createIndex(lrow, 8), Qt.ItemDataRole.DisplayRole)
 
@@ -812,7 +812,7 @@ class TreeView(QTreeView):
         indexes = self.selectedIndexes()
         if len(indexes) > 0:
             index = indexes[0]
-            miserable_host = self.model().data(self.model().createIndex(index.row(), 0), Qt.ItemDataRole.DisplayRole)
+            miserable_host = self.model().data_array[index.row()][0]
             miserable_service = self.model().data(self.model().createIndex(index.row(), 2), Qt.ItemDataRole.DisplayRole)
 
             # open host/service monitor in browser
@@ -827,7 +827,7 @@ class TreeView(QTreeView):
                 list_rows.append(index.row())
 
         for lrow in list_rows:
-            miserable_host = self.model().data(self.model().createIndex(lrow, 0), Qt.ItemDataRole.DisplayRole)
+            miserable_host = self.model().data_array[lrow][0]
             miserable_service = self.model().data(self.model().createIndex(lrow, 2), Qt.ItemDataRole.DisplayRole)
 
             # send signal to worker recheck slot
@@ -843,7 +843,7 @@ class TreeView(QTreeView):
                 list_rows.append(index.row())
 
         for lrow in list_rows:
-            miserable_host = self.model().data(self.model().createIndex(lrow, 0), Qt.ItemDataRole.DisplayRole)
+            miserable_host = self.model().data_array[lrow][0]
             miserable_service = self.model().data(self.model().createIndex(lrow, 2), Qt.ItemDataRole.DisplayRole)
 
             # send signal to worker remove_silence slot
@@ -862,7 +862,7 @@ class TreeView(QTreeView):
                 list_rows.append(index.row())
 
         for lrow in list_rows:
-            list_host.append(self.model().data(self.model().createIndex(lrow, 0), Qt.ItemDataRole.DisplayRole))
+            list_host.append(self.model().data_array[lrow][0])
             list_service.append(self.model().data(self.model().createIndex(lrow, 2), Qt.ItemDataRole.DisplayRole))
 
         # running worker method is left to OK button of dialog
@@ -881,7 +881,7 @@ class TreeView(QTreeView):
                 list_rows.append(index.row())
 
         for lrow in list_rows:
-            list_host.append(self.model().data(self.model().createIndex(lrow, 0), Qt.ItemDataRole.DisplayRole))
+            list_host.append(self.model().data_array[lrow][0])
             list_service.append(self.model().data(self.model().createIndex(lrow, 2), Qt.ItemDataRole.DisplayRole))
 
         # running worker method is left to OK button of dialog
@@ -911,7 +911,7 @@ class TreeView(QTreeView):
                 list_rows.append(index.row())
 
         for lrow in list_rows:
-            list_host.append(self.model().data(self.model().createIndex(lrow, 0), Qt.ItemDataRole.DisplayRole))
+            list_host.append(self.model().data_array[lrow][0])
             list_service.append(self.model().data(self.model().createIndex(lrow, 2), Qt.ItemDataRole.DisplayRole))
             list_status.append(self.model().data(self.model().createIndex(lrow, 8), Qt.ItemDataRole.DisplayRole))
 
@@ -945,7 +945,7 @@ class TreeView(QTreeView):
         # only on 1 row
         indexes = self.selectedIndexes()
         index = indexes[0]
-        miserable_host = self.model().data(self.model().createIndex(index.row(), 0), Qt.ItemDataRole.DisplayRole)
+        miserable_host = self.model().data_array[index.row()][0]
         miserable_service = self.model().data(self.model().createIndex(index.row(), 2), Qt.ItemDataRole.DisplayRole)
 
         # running worker method is left to OK button of dialog
@@ -967,7 +967,7 @@ class TreeView(QTreeView):
                 list_rows.append(index.row())
 
         for lrow in list_rows:
-            list_host.append(self.model().data(self.model().createIndex(lrow, 0), Qt.ItemDataRole.DisplayRole))
+            list_host.append(self.model().data_array[lrow][0])
 
         for line_number in range(len(list_host)):
             text = text + list_host[line_number]
@@ -1040,7 +1040,7 @@ class TreeView(QTreeView):
                 list_rows.append(index.row())
 
         for lrow in list_rows:
-            list_host.append(self.model().data(self.model().createIndex(lrow, 0), Qt.ItemDataRole.DisplayRole))
+            list_host.append(self.model().data_array[lrow][0])
             list_service.append(self.model().data(self.model().createIndex(lrow, 2), Qt.ItemDataRole.DisplayRole))
 
         for line_number in range(len(list_host)):
@@ -1336,6 +1336,8 @@ class TreeView(QTreeView):
                                     self.info['services_flags_column_needed'] = True
 
                                 self.data_array[-1].append('X')
+                                # add host alias for optional display in column 0 without altering the real hostname
+                                self.data_array[-1].append(item.alias)
 
                 # sort data before it gets transmitted to treeview model
                 self.sort_data_array(self.sort_column, self.sort_order, False)

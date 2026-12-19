@@ -162,6 +162,7 @@ class Config:
         self.short_display = False
         self.long_display = True
         self.show_tooltips = True
+        self.show_host_aliases = False
         self.show_grid = True
         self.grid_use_custom_intensity = False
         self.grid_alternation_intensity = 10

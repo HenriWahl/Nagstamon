@@ -47,6 +47,8 @@ class GenericObject:
         # might help in Qt
         self.host = ''
         self.service = ''
+        # host alias (e.g. from Checkmk Multisite alias column)
+        self.alias = ''
         self.dummy_column = ''
         # might be used in Op5Monitor and maybe more if groups are used more widely
         self.groups = ''

@@ -95,11 +95,24 @@ class Model(QAbstractTableModel):
 
         self.model_data_array_filled.emit()
 
+    def _get_display_host(self, row):
+        """
+        return hostname, optionally followed by alias in parentheses when enabled
+        """
+        host = self.data_array[row][0]
+        if conf.show_host_aliases and len(self.data_array[row]) > 15:
+            alias = self.data_array[row][15]
+            if alias and alias != host:
+                return f'{host} ({alias})'
+        return host
+
     def data(self, index, role):
         """
         overridden method for data delivery for treeview
         """
         if role == Qt.ItemDataRole.DisplayRole:
+            if index.column() == 0:
+                return self._get_display_host(index.row())
             return self.data_array[index.row()][index.column()]
 
         elif role == Qt.ItemDataRole.ForegroundRole:
@@ -124,7 +137,7 @@ class Model(QAbstractTableModel):
             # only if tooltips are wanted show them, combining host + service + status_info
             if conf.show_tooltips:
                 return (f'<div style=white-space:pre;margin:3px;>'
-                        f'<b>{self.data_array[index.row()][0]}: {self.data_array[index.row()][2]}</b>'
+                        f'<b>{self._get_display_host(index.row())}: {self.data_array[index.row()][2]}</b>'
                         f'</div>'
                         f'{self.data_array[index.row()][8]}')
             else:
