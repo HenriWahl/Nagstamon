@@ -398,8 +398,9 @@ class StatusWindow(QWidget):
         self.toparea.hide()
         self.servers_scrollarea.hide()
 
-        # restore to normal window in case it was fullscreen
-        self.showNormal()
+        # restore to normal window only in case it was fullscreen
+        if self.isFullScreen() or self.isMaximized():
+            self.showNormal()
 
         if conf.statusbar_floating:
             # show icon in dock if window is set
@@ -410,6 +411,10 @@ class StatusWindow(QWidget):
 
             # no need for systray
             self.systrayicon_disabled.emit()
+
+            # set frameless/tool flags BEFORE moving or showing so Windows does not apply a 31px titlebar offset
+            self.setWindowFlags(WINDOW_FLAGS)
+            self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
 
             self.statusbar.show()
 
@@ -422,13 +427,6 @@ class StatusWindow(QWidget):
                 available_x = self.get_screen().availableGeometry().x()
                 available_y = self.get_screen().availableGeometry().y()
                 self.move(available_x, available_y)
-
-            # statusbar and detail window should be frameless and stay on top
-            # tool flag helps to be invisible in taskbar
-            self.setWindowFlags(WINDOW_FLAGS)
-
-            # show statusbar without being active, just floating
-            self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
 
             # necessary to be shown before Linux EWMH-mantra can be applied
             self.show()
