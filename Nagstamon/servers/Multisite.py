@@ -273,6 +273,7 @@ class MultisiteServer(GenericServer):
                 host= dict(list(zip(copy.deepcopy(response[0]), copy.deepcopy(row))))
                 n = {
                     'host':               host['host'],
+                    'alias':              host.get('alias') or '',
                     'status':             self.statemap.get(host['host_state'], host['host_state']),
                     'last_check':         host['host_check_age'],
                     'duration':           host['host_state_age'],
@@ -287,6 +288,7 @@ class MultisiteServer(GenericServer):
                     new_host = n['host']
                     self.new_hosts[new_host] = GenericHost()
                     self.new_hosts[new_host].name = n['host']
+                    self.new_hosts[new_host].alias = n['alias']
                     self.new_hosts[new_host].server = self.name
                     self.new_hosts[new_host].status = n['status']
                     self.new_hosts[new_host].last_check = n['last_check']
@@ -345,6 +347,7 @@ class MultisiteServer(GenericServer):
                 service = dict(list(zip(copy.deepcopy(response[0]), copy.deepcopy(row))))
                 n = {
                     'host':               service['host'],
+                    'alias':              service.get('alias') or '',
                     'service':            service['service_description'],
                     'status':             self.statemap.get(service['service_state'], service['service_state']),
                     'last_check':         service['svc_check_age'],
@@ -366,6 +369,9 @@ class MultisiteServer(GenericServer):
                     self.new_hosts[n['host']].status = 'UP'
                     self.new_hosts[n['host']].site = n['site']
                     self.new_hosts[n['host']].address = n['address']
+                    self.new_hosts[n['host']].alias = n['alias']
+                elif not self.new_hosts[n['host']].alias and n['alias']:
+                    self.new_hosts[n['host']].alias = n['alias']
                 # if a service does not exist create its object
                 if n['service'] not in self.new_hosts[n['host']].services:
                     new_service = n['service']
@@ -373,6 +379,7 @@ class MultisiteServer(GenericServer):
                     self.new_hosts[n['host']].services[new_service].host = n['host']
                     self.new_hosts[n['host']].services[new_service].server = self.name
                     self.new_hosts[n['host']].services[new_service].name = n['service']
+                    self.new_hosts[n['host']].services[new_service].alias = n['alias'] or self.new_hosts[n['host']].alias
                     self.new_hosts[n['host']].services[new_service].status = n['status']
                     self.new_hosts[n['host']].services[new_service].last_check = n['last_check']
                     self.new_hosts[n['host']].services[new_service].duration = n['duration']

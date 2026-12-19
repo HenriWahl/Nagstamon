@@ -540,7 +540,17 @@
             </property>
            </widget>
           </item>
-          <item row="8" column="0">
+          <item row="8" column="0" colspan="2">
+           <widget class="QCheckBox" name="input_checkbox_show_host_aliases">
+            <property name="toolTip">
+             <string>Includes each host alias in parentheses after the hostname. For Checkmk Multisite, the alias column must be added to the Nagstamon host and service views (nagstamon_hosts/nagstamon_svc by default) in Checkmk.</string>
+            </property>
+            <property name="text">
+             <string>Show host aliases in status details overview (if provided by monitor) ⓘ</string>
+            </property>
+           </widget>
+          </item>
+          <item row="9" column="0">
            <layout class="QGridLayout" name="gridLayout_15">
             <property name="leftMargin">
              <number>5</number>
@@ -3221,6 +3231,7 @@
   <tabstop>input_radiobutton_close_details_clicking_somewhere</tabstop>
   <tabstop>input_checkbox_highlight_new_events</tabstop>
   <tabstop>input_checkbox_show_tooltips</tabstop>
+  <tabstop>input_checkbox_show_host_aliases</tabstop>
   <tabstop>input_combobox_default_sort_field</tabstop>
   <tabstop>input_combobox_default_sort_order</tabstop>
   <tabstop>input_checkbox_filter_all_down_hosts</tabstop>
