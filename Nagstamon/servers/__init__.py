@@ -177,6 +177,7 @@ def create_server(server=None):
     # Centreon
     new_server.use_autologin = server.use_autologin
     new_server.autologin_key = server.autologin_key
+    new_server.show_host_aliases = server.show_host_aliases
 
     # Icinga
     new_server.use_display_name_host = server.use_display_name_host

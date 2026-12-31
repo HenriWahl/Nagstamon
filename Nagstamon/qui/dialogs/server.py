@@ -91,6 +91,7 @@ class DialogServer(Dialog):
             self.window.input_checkbox_use_autologin: ['Centreon', 'monitos4x', 'Thruk'],
             self.window.input_lineedit_autologin_key: ['Centreon', 'monitos4x', 'Thruk'],
             self.window.label_autologin_key: ['Centreon', 'monitos4x', 'Thruk'],
+            self.window.input_checkbox_show_host_aliases: ['Centreon'],
             self.window.input_checkbox_no_cookie_auth: ['IcingaWeb2', 'Sensu'],
             self.window.input_checkbox_use_display_name_host: ['Icinga', 'IcingaWeb2'],
             self.window.input_checkbox_use_display_name_service: ['Icinga', 'IcingaWeb2', 'Thruk'],

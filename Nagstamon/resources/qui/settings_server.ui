@@ -496,6 +496,14 @@
         </property>
        </widget>
       </item>
+
+      <item row="10" column="1" colspan="4">
+       <widget class="QCheckBox" name="input_checkbox_show_host_aliases">
+        <property name="text">
+         <string>Show hosts aliases</string>
+        </property>
+       </widget>
+      </item>
       <item row="6" column="4">
        <spacer name="horizontalSpacer">
         <property name="orientation">
@@ -918,6 +926,7 @@
   <tabstop>input_checkbox_use_autologin</tabstop>
   <tabstop>input_lineedit_monitor_site</tabstop>
   <tabstop>input_lineedit_autologin_key</tabstop>
+  <tabstop>input_checkbox_show_host_aliases</tabstop>
   <tabstop>input_lineedit_hashtag_filter</tabstop>
   <tabstop>input_lineedit_host_filter</tabstop>
   <tabstop>input_lineedit_service_filter</tabstop>
