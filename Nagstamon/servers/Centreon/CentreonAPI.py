@@ -116,6 +116,25 @@ class CentreonServer(GenericServer):
         if not self.tls_error and self.urls_centreon is None:
             self.define_url()
 
+    def _raw_host_name(self, host):
+        '''
+        Return the raw hostname as expected by the Centreon API.
+        When "Show hosts aliases" is enabled the displayed name is "hostname (alias)";
+        strip the appended alias for API calls.
+        '''
+        if getattr(self, 'show_host_aliases', False) and host and host.endswith(')') and ' (' in host:
+            return host.rsplit(' (', 1)[0]
+        return host
+
+    def _display_host_name(self, name, alias=''):
+        '''
+        Build the displayed host name. When "Show hosts aliases" is enabled and an alias
+        is available, append it as "hostname (alias)".
+        '''
+        if getattr(self, 'show_host_aliases', False) and alias and alias != name:
+            return f"{name} ({alias})"
+        return name
+
     def init_http(self):
         GenericServer.init_http(self)
         if self.session is None:
@@ -192,6 +211,7 @@ class CentreonServer(GenericServer):
 
     def get_host(self, host):
         # https://demo.centreon.com/centreon/api/latest/monitoring/resources?page=1&limit=30&sort_by={"status_severity_code":"asc","last_status_change":"desc"}&types=["host"]&statuses=["WARNING","DOWN","CRITICAL","UNKNOWN"]
+        host = self._raw_host_name(host)
         url_hosts = self.urls_centreon['hosts'] + '?types=["host"]&search={"h.name":"' + host + '"}'
 
         try:
@@ -224,6 +244,7 @@ class CentreonServer(GenericServer):
             return Result(result=result, error=error)
 
     def get_host_and_service_id(self, host, service=''):
+        host = self._raw_host_name(host)
         if service == "":
             # Hosts only
             # https://demo.centreon.com/centreon/api/latest/monitoring/resources?page=1&limit=30&sort_by={"status_severity_code":"asc","last_status_change":"desc"}&types=["host"]&statuses=["WARNING","DOWN","CRITICAL","UNKNOWN"]
@@ -360,9 +381,11 @@ class CentreonServer(GenericServer):
                 self.debug(server='[' + self.get_name() + ']', debug='No host down')
             else:
                 for alerts in data["result"]:
-                    new_host = alerts["name"]
+                    raw_host = alerts["name"]
+                    host_alias = alerts.get("alias", "")
+                    new_host = self._display_host_name(raw_host, host_alias)
                     self.new_hosts[new_host] = GenericHost()
-                    self.new_hosts[new_host].name = alerts["name"]
+                    self.new_hosts[new_host].name = new_host
                     self.new_hosts[new_host].server = self.name
                     # API inconsistency, even by fixing exact version number, changed starting with 22.04
                     if self.centreon_version_major == 21 or (self.centreon_version_major == 22 and self.centreon_version_minor == 4):
@@ -423,7 +446,9 @@ class CentreonServer(GenericServer):
                     if alerts["type"] == "metaservice":
                         new_host = "Meta_Services"
                     else:
-                        new_host = alerts["parent"]["name"]
+                        raw_host = alerts["parent"]["name"]
+                        host_alias = alerts["parent"].get("alias", "")
+                        new_host = self._display_host_name(raw_host, host_alias)
                     new_service = alerts["name"]
                     # Needed if non-ok services are on a UP host
                     if not new_host in self.new_hosts:

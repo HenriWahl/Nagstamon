@@ -1104,10 +1104,12 @@ class Server:
 
         self.idp_ecp_endpoint = 'https://idp/idp/profile/SAML2/SOAP/ECP'
 
-        # special FX
-        # Centreon autologin
+        # Centreon
+        # Autologin (Not available in API Rest)
         self.use_autologin = False
         self.autologin_key = ''
+        # Centreon API: show host alias in brackets after hostname
+        self.show_host_aliases = False
 
         # Icinga "host_display_name" instead of "host"
         self.use_display_name_host = False
