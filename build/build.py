@@ -27,6 +27,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import sysconfig
 import zipfile
 
 CURRENT_DIR = os.getcwd()
@@ -41,9 +42,10 @@ from Nagstamon.helpers import get_distro
 
 VERSION = AppInfo.VERSION
 
-ARCH_WINDOWS = platform.architecture()[0][0:2]
+ARCH_WINDOWS = 'arm64' if sysconfig.get_platform() == 'win-arm64' else platform.architecture()[0][0:2]
 ARCH_WINDOWS_OPTS = {'32': ('win32', 'win32', '', 'x86'),
-                     '64': ('win-amd64', 'amd64', '(X86)', 'x64compatible')}
+                     '64': ('win-amd64', 'amd64', '(X86)', 'x64compatible'),
+                     'arm64': ('win-arm64', 'arm64', '(X86)', 'arm64')}
 
 ARCH_MACOS = platform.machine()
 ARCH_MACOS_NAMES = {'x86_64': 'Intel',
